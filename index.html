@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>დოკუმენტების გენერატორი</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bwip-js@4.3.0/dist/bwip-js-min.js"></script>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --bg-sidebar: #ffffff;
+    --bg-workspace: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #cbd5e1;
+    --accent: #f59e0b;
+    --scale: 1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-workspace);
+    color: var(--text-main);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ================= DESKTOP LAYOUT ================= */
+  .sidebar {
+    width: 400px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.05);
+    z-index: 10;
+  }
+  .sidebar-header { padding: 24px; border-bottom: 1px solid var(--border); background: #fff; }
+  .sidebar-header h1 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+
+  .tabs { display: flex; padding: 16px 24px 0; gap: 8px; background: #fff; border-bottom: 1px solid var(--border); }
+  .tab-btn { flex: 1; padding: 12px; border: none; background: transparent; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  .sidebar-content { flex: 1; overflow-y: auto; padding: 24px; }
+  .sidebar-content::-webkit-scrollbar { width: 6px; }
+  .sidebar-content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+  .form-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .form-section-title:first-child { margin-top: 0; }
+
+  .form-grid { display: grid; gap: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: #475569; margin-bottom: 6px; }
+  .field input, .field select { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; color: var(--text-main); background: #f8fafc; transition: all 0.2s; }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+  .action-buttons { margin-top: 30px; display: flex; flex-direction: column; gap: 10px; }
+  .btn { padding: 14px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-accent { background: #fff7ed; color: var(--accent); border: 1px solid #ffedd5; }
+  .btn-accent:hover { background: #ffedd5; }
+
+  /* ================= WORKSPACE (PREVIEW) ================= */
+  .workspace { flex: 1; background: var(--bg-workspace); overflow-y: auto; padding: 40px; display: flex; justify-content: center; }
+  .paper-wrapper { box-shadow: 0 10px 30px rgba(0,0,0,0.15); background: #fff; }
+
+  /* ================= MOBILE NAV ================= */
+  .mobile-nav, .mobile-bottom-bar { display: none; }
+
+  /* ========================================= */
+  /* ========== A4 PAGE STYLING ============== */
+  /* ========================================= */
+  .a4-page {
+    width: 794px; min-height: 1123px; background: #fff; position: relative;
+    font-family: Arial, Helvetica, sans-serif; color: #000; overflow: hidden;
+    box-sizing: border-box;
+  }
+  .hidden { display: none !important; }
+
+  /* ===== DOC 1 SPECIFIC ===== */
+  .d1-page { padding: 40px 50px; font-size: 9.5pt; line-height: 1.35; }
+  
+  .d1-top-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+  .d1-top-left { display: flex; flex-direction: column; width: 55%; }
+  
+  .d1-logo-wrap { display: flex; align-items: flex-start; margin-bottom: 25px; margin-left: 50px; }
+  .d1-eagle-svg { width: 45px; height: 50px; margin-right: 8px; fill: #000; }
+  .d1-flag-svg { width: 10px; height: 48px; margin-right: 10px; }
+  .d1-bzst-text { font-weight: bold; font-size: 11pt; line-height: 1.15; margin-top: 8px; font-family: Arial, sans-serif; }
+  
+  .d1-sender-line { font-size: 7.5pt; text-decoration: underline; margin-bottom: 6px; margin-left: 50px; }
+  
+  .d1-dp-row { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 8px; margin-left: 50px; }
+  .d1-dp-text { font-family: 'Courier New', monospace; font-size: 7.5pt; line-height: 1.3; font-weight: bold; }
+  .d1-dm-canvas { width: 65px; height: 65px; margin-top: -5px; }
+  
+  .d1-mail-id { font-family: 'Courier New', monospace; font-size: 9pt; margin-bottom: 30px; font-weight: bold; margin-left: 50px; }
+  
+  .d1-recipient { font-size: 10.5pt; line-height: 1.3; margin-left: 50px; }
+  
+  .d1-top-right { width: 40%; margin-top: 25px; }
+  .d1-id-label { font-size: 8pt; margin-bottom: 4px; }
+  .d1-id-box { border: 1px solid #000; padding: 8px; font-size: 13pt; font-family: 'Courier New', monospace; text-align: center; letter-spacing: 2px; margin-bottom: 6px; }
+  .d1-id-url { font-size: 7.5pt; line-height: 1.2; margin-bottom: 25px; }
+  .d1-date { font-size: 9.5pt; }
+
+  /* ========= DOC 1 BARCODE ========= */
+  .d1-main-body { display: flex; position: relative; margin-top: 40px; }
+  
+  .d1-barcode-col {
+    width: 80px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .d1-barcode-wrapper {
+    width: 68px;
+    height: 375px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 5px;
+    position: relative;
+  }
+
+  #barcode_1d {
+    width: 375px;
+    height: 68px;
+    transform: rotate(-90deg);
+    transform-origin: center center;
+    position: absolute;
+  }
+  
+  .d1-text-col { flex-grow: 1; padding-left: 10px; }
+  .d1-betreff { font-weight: bold; margin-bottom: 15px; font-size: 9.5pt; }
+  .d1-body-text { text-align: justify; text-justify: inter-word; }
+  .d1-body-text p { margin-bottom: 12px; }
+  .d1-table { margin-top: 12px; margin-bottom: 5px; }
+  .d1-table-row { margin-bottom: 3px; font-size: 9pt; line-height: 1.3; }
+  .d1-legend { font-size: 6.5pt; line-height: 1.3; margin-bottom: 15px; text-align: justify; }
+  
+  /* ========================================= */
+  /* ===== DOC 2 (EXACT 1:1 REPLICA) ========= */
+  /* ========================================= */
+  .d2-page { padding: 40px 45px; font-size: 9pt; line-height: 1.3; }
+  
+  table.doc2-table { width: 100%; border-collapse: collapse; border: 1px solid #000; table-layout: fixed; }
+  table.doc2-table td { border: 1px solid #000; padding: 4px 6px; vertical-align: top; overflow: hidden; }
+
+  .col-amtliche { width: 22%; }
+  .col-plz { width: 48%; }
+  .col-hwnw { width: 30%; }
+  
+  .cell-amtliche b { font-size: 10.5pt; display: block; margin-bottom: 4px; line-height: 1.1; }
+  .cell-stempel { position: relative; }
+  .stempel-date { margin-top: 35px; font-size: 9pt; }
+  
+  .cell-hwnw { padding: 0 !important; }
+  .hwnw-header { font-size: 6.5pt; text-align: center; border-bottom: 1px solid #000; padding: 3px 2px; line-height: 1.1; }
+  .hwnw-inner-table { width: 100%; border-collapse: collapse; }
+  .hwnw-inner-table td { border: none; border-right: 1px solid #000; text-align: center; padding: 2px; width: 50%; font-size: 8.5pt; }
+  .hwnw-inner-table td:last-child { border-right: none; }
+  .hwnw-inner-table .cross { font-weight: bold; font-size: 14pt; font-family: Arial; line-height: 1; padding-top: 4px; }
+
+  .sig-area { position: relative; height: 140px; padding: 10px !important; vertical-align: bottom !important; }
+  .sig-text-left { position: absolute; left: 10px; bottom: 15px; z-index: 10; }
+  .sig-date { font-size: 10.5pt; margin-top: 25px; }
+
+  /* Perfect Stamp */
+  .blue-stamp {
+    position: absolute;
+    right: 110px;
+    top: 10px;
+    width: 170px;
+    height: 75px;
+    border: 1.5px solid #1a3d7c;
+    border-radius: 2px;
+    color: #1a3d7c;
+    text-align: center;
+    line-height: 1.2;
+    z-index: 2;
+    background: rgba(255,255,255,0.6);
+    padding: 4px;
+    box-sizing: border-box;
+    transform: rotate(-4deg);
+  }
+  .blue-stamp .s-top { font-size: 8.5pt; font-weight: bold; letter-spacing: 0.2px; margin-bottom: 2px; }
+  .blue-stamp .s-mid { font-size: 9pt; font-weight: bold; margin-bottom: 3px; }
+  .blue-stamp .s-dt { font-size: 8.5pt; margin-top: 0px; }
+  .blue-stamp .s-boxes { display: flex; justify-content: center; margin-top: 4px; gap: 2px; }
+  .blue-stamp .s-boxes span { border: 1px solid #1a3d7c; padding: 0 4px; font-family: monospace; font-size: 7.5pt; }
+
+  /* NARROW & COMPACT SIGNATURE */
+  .sig-svg { 
+    position: absolute; 
+    left: 240px; /* Starts right on the stamp */
+    top: 15px; 
+    width: 240px; /* Narrow width to squeeze the signature */
+    height: 100px; 
+    z-index: 5; 
+    pointer-events: none; 
+  }
+
+  /* ===== PDF FIX CLASS ===== */
+  body.capturing .workspace { display: flex !important; overflow: visible !important; height: auto !important; }
+  body.capturing .sidebar { display: none !important; }
+  body.capturing .paper-wrapper { zoom: 1 !important; transform: none !important; box-shadow: none !important; }
+  body.capturing .mobile-nav, body.capturing .mobile-bottom-bar { display: none !important; }
+
+  /* ========================================= */
+  /* ========== MOBILE RESPONSIVE ============ */
+  /* ========================================= */
+  @media (max-width: 900px) {
+    body { flex-direction: column; height: 100dvh; overflow: hidden; }
+    .sidebar, .workspace { display: none; width: 100%; height: 100%; flex: 1; overflow-y: auto; }
+    .sidebar.active, .workspace.active { display: flex; }
+    .mobile-nav { display: flex; background: #fff; padding: 8px; gap: 8px; border-bottom: 1px solid var(--border); z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .mob-tab { flex: 1; padding: 12px; border: none; background: #f1f5f9; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--text-muted); transition: 0.2s; }
+    .mob-tab.active { background: var(--primary); color: #fff; }
+    .sidebar-header { display: none; }
+    .tabs { display: flex; padding: 12px 16px 0; }
+    .sidebar-content { padding: 16px; padding-bottom: 100px; }
+    .field input, .field select { padding: 14px; font-size: 16px; }
+    .workspace { padding: 15px; justify-content: flex-start; background: #cbd5e1; }
+    .paper-wrapper { zoom: var(--scale); margin: 0 auto; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transform-origin: top center; }
+    .mobile-bottom-bar { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 12px 16px; border-top: 1px solid var(--border); z-index: 100; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); gap: 10px; }
+    .mobile-bottom-bar .btn { flex: 1; padding: 14px; font-size: 15px; }
+    .mobile-bottom-bar .btn-accent { flex: 0.4; padding: 14px 0; font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mobile-nav">
+  <button class="mob-tab active" onclick="switchMobileTab('form')">✏️ რედაქტირება</button>
+  <button class="mob-tab" onclick="switchMobileTab('preview')">👁️ გადახედვა</button>
+</div>
+
+<div class="sidebar active" id="sidebar">
+  <div class="sidebar-header"><h1>📄 დოკუმენტები</h1></div>
+  
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="doc1" onclick="switchDesktopTab('doc1')">ID ბარათი</button>
+    <button class="tab-btn" data-tab="doc2" onclick="switchDesktopTab('doc2')">რეგისტრაცია</button>
+  </div>
+
+  <div class="sidebar-content">
+    <div id="form-doc1">
+      <div class="form-section-title">ID ბარათის მონაცემები</div>
+      <div class="form-grid">
+        <div class="field"><label>ID ნომერი</label><input id="inp_id" value="67 824 017 799"></div>
+        <div class="field"><label>სახელი</label><input id="inp_vorname" value="Khatia"></div>
+        <div class="field"><label>გვარი</label><input id="inp_nachname" value="Maisuradze"></div>
+        <div class="field">
+          <label>სქესი (Geschlecht)</label>
+          <select id="inp_geschlecht">
+            <option value="Männlich">Männlich</option>
+            <option value="Weiblich">Weiblich</option>
+            <option value="Divers">Divers</option>
+          </select>
+        </div>
+        <div class="field"><label>დაბადების თარიღი</label><input id="inp_geb" type="date" value="1987-10-14"></div>
+        <div class="field"><label>დაბადების ქვეყანა (Geburtsstaat)</label><input id="inp_land" value="Bulgaria"></div>
+        <div class="field"><label>ქუჩა, სახლი</label><input id="inp_strasse" value="Ferdinandstraße 5"></div>
+        <div class="field"><label>PLZ + ქალაქი</label><input id="inp_plzort" value="30175 Hannover"></div>
+        <div class="field"><label>დოკუმენტის თარიღი</label><input id="inp_date1" type="date" value="2025-05-27"></div>
+      </div>
+    </div>
+
+    <div id="form-doc2" class="hidden">
+      <div class="form-section-title">რეგისტრაციის მონაცემები</div>
+      <div class="form-grid">
+        <div class="field"><label>სახელი</label><input id="inp_vorname2" value="Khatia"></div>
+        <div class="field"><label>გვარი</label><input id="inp_nachname2" value="Maisuradze"></div>
+        <div class="field"><label>დაბადების თარიღი</label><input id="inp_geb2" type="date" value="1987-10-14"></div>
+        <div class="field"><label>ქუჩა, სახლი</label><input id="inp_strasse2" value="Ferdinandstraße 5"></div>
+        <div class="field"><label>PLZ + ქალაქი</label><input id="inp_plzort2" value="30175 Hannover"></div>
+        <div class="field"><label>შესვლის თარიღი (Einzug)</label><input id="inp_einzug" type="date" value="2023-12-06"></div>
+        <div class="field"><label>რეგისტრაციის თარიღი (Anmeldung)</label><input id="inp_anmeldung" type="date" value="2026-01-18"></div>
+      </div>
+    </div>
+
+    <div class="action-buttons" id="desktop-buttons">
+      <button class="btn btn-accent" onclick="loadDemo()">✨ დემო მონაცემები</button>
+      <button class="btn btn-primary" onclick="downloadCurrentPDF()">⬇️ PDF-ის გადმოწერა</button>
+    </div>
+  </div>
+</div>
+
+<div class="workspace" id="workspace">
+  <div class="paper-wrapper">
+    
+    <!-- ============== DOCUMENT 1 ============== -->
+    <div id="doc1_page" class="a4-page d1-page">
+      
+      <div class="d1-top-header">
+        <div class="d1-top-left">
+          <div class="d1-logo-wrap">
+            <svg class="d1-eagle-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <path d="M50 2.9c-4 0-7.6 1.9-9.8 4.8-1.8.2-3.5.9-4.9 2-2.5 1.9-3.7 5.1-3 8.1-2.5.6-4.6 2.4-5.7 4.8-1.3 2.9-1 6.3.7 8.8-2.8 1.6-4.7 4.6-4.8 8.1-.2 3.9 1.7 7.5 4.8 9.4-.1 4.4 2.3 8.5 6.1 10.6 1.5 2.9 4.4 5.1 7.7 5.9 2.4 3 6.1 4.9 10.1 4.9 4 0 7.7-1.9 10.1-4.9 3.3-.8 6.2-3 7.7-5.9 3.8-2.1 6.2-6.2 6.1-10.6 3.1-1.9 5-5.5 4.8-9.4-.1-3.5-2-6.5-4.8-8.1 1.7-2.5 2-5.9.7-8.8-1.1-2.4-3.2-4.2-5.7-4.8.7-3-.5-6.2-3-8.1-1.4-1.1-3.1-1.8-4.9-2C57.6 4.8 54 2.9 50 2.9z"/>
+              <path fill="#fff" d="M50 15.5c-2.3 0-4.2 1.4-5 3.4-1.1-.1-2.2.2-3.1.9-1 .8-1.5 2-1.3 3.2-1.3.3-2.4 1.2-3 2.4-.6 1.2-.5 2.7.4 3.8-1.3.9-2.1 2.3-2.1 3.9 0 1.8 1.1 3.3 2.7 4-.1 2 1 3.9 2.9 4.9-.1 1.4.4 2.8 1.3 3.8 1.1 1.2 2.8 1.6 4.3 1.1 1.3 1.6 3.2 2.6 5.3 2.6 2.1 0 4-1 5.3-2.6 1.5.5 3.2.1 4.3-1.1.9-1 1.4-2.4 1.3-3.8 1.9-1 3-2.9 2.9-4.9 1.6-.7 2.7-2.2 2.7-4 0-1.6-.8-3-2.1-3.9.9-1.1 1-2.6.4-3.8-.6-1.2-1.7-2.1-3-2.4.2-1.2-.3-2.4-1.3-3.2-.9-.7-2-1-3.1-.9-.8-2-2.7-3.4-5-3.4z"/>
+            </svg>
+            <svg class="d1-flag-svg" viewBox="0 0 10 30">
+              <rect width="10" height="10" fill="#000"/>
+              <rect y="10" width="10" height="10" fill="#dd0000"/>
+              <rect y="20" width="10" height="10" fill="#ffce00"/>
+            </svg>
+            <div class="d1-bzst-text">Bundeszentralamt<br>für Steuern</div>
+          </div>
+          
+          <div class="d1-sender-line">Gemeinde Einbeck, Beulshäuser Str 18 Einbeck</div>
+          
+          <div class="d1-dp-row">
+            <div class="d1-dp-text">04 42C1 DECO 14 7003 562A<br>DV 05.25 0.95 Deutsche Post<br>*K4000*</div>
+            <canvas id="barcode_dm" class="d1-dm-canvas"></canvas>
+          </div>
+          
+          <div class="d1-mail-id">*39081600*012639*</div>
+          
+          <div class="d1-recipient">
+            <div>Frau</div>
+            <div id="r_name">Khatia Maisuradze</div>
+            <div id="r_strasse">Ferdinandstraße 5,</div>
+            <div id="r_plzort">30175 Hannover</div>
+          </div>
+        </div>
+
+        <div class="d1-top-right">
+          <div class="d1-id-label">Persönliche Identifikationsnummer</div>
+          <div class="d1-id-box" id="r_id_nr">67 824 017 799</div>
+          <div class="d1-id-url">Allgemeine Informationen:<br>www.identifikationsmerkmal.de</div>
+          <div class="d1-date" id="r_date">27.05.2025</div>
+        </div>
+      </div>
+
+      <div class="d1-main-body">
+        
+        <div class="d1-barcode-col">
+          <div class="d1-barcode-wrapper">
+            <canvas id="barcode_1d"></canvas>
+          </div>
+        </div>
+
+        <div class="d1-text-col">
+          <div class="d1-betreff">Betreff: Zuteilung der Identifikationsnummer nach § 139b der Abgabenordnung (AO)</div>
+          
+          <div class="d1-body-text">
+            <p>Guten Tag <span id="r_greeting">Khatia Maisuradze</span></p>
+            <p>Das Bundeszentralamt für Steuern der Bundesrepublik Deutschland hat Ihnen die Identifikationsnummer <span id="r_id_body">67 824 017 799</span> zugeteilt. Sie wird für steuerliche Zwecke verwendet und ist durchgehend gültig. Sie werden daher gebeten, dieses Schreiben aufzubewahren,</p>
+            <p>Auch wenn Sie derzeit steuerlich nicht geführt werden sollten.</p>
+            <p>Bitte geben Sie Ihre Identifikationsnummer bei Anträgen, Erklärungen und Mitteilungen zur Einkommen-/Lohnsteuer gegenüber Finanzbehörden immer an. Bitte geben Sie vorerst Ihre Steuernummer zusätzlich zur mitgeteilten Identifikationsnummer an.</p>
+            <p>Beim Bundeszentralamt für Steuern sind Sie unter Ihrer Identifikationsnummer nach den Angaben der für Sie im Regelfall zuständigen Meldebehörde – folgende Daten gespeichert:</p>
+            
+            <div class="d1-table">
+              <div class="d1-table-row">01: <span id="r_t01">Maisuradze</span></div>
+              <div class="d1-table-row">02: <span id="r_t02">...</span></div>
+              <div class="d1-table-row">03: <span id="r_t03">...</span></div>
+              <div class="d1-table-row">04: <span id="r_t04">...</span></div>
+              <div class="d1-table-row">05: <span id="r_t05">Khatia</span></div>
+              <div class="d1-table-row">06: <span id="r_t06">Männlich</span></div>
+              <div class="d1-table-row">07: <span id="r_t07">Ferdinandstraße 5,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;30175 Hannover</span></div>
+              <div class="d1-table-row" style="margin-top:4px;">08: <span id="r_t08">14.10.1987</span></div>
+              <div class="d1-table-row">09: <span id="r_t09">Bulgaria</span></div>
+            </div>
+              <div class="d1-legend">01 = Titel, Familienname; 02 = Ehename; 03 = Lebenspartnerschaft; 04 = Geburtsname; 05 = Vornamen; 06 = Geschlecht;<br>07 = Vollständige Adresse; 08 = Geburtstag und -ort; 09 = Geburtsstaat (gefüllt bei Geburt im Ausland)</div>
+            
+            <p>Sollten Sie Fehler in den gespeicherten Daten feststellen, wenden Sie sich bitte an die oben unter der RÜCKSENDEADRESSE aufgeführte Behörde. Dies ist im Regelfall Ihre zuständige Meldebehörde. Beachten Sie bitte auch die Hinweise auf der Rückseite dieses Schreibens</p>
+            
+            <p style="margin-top:20px;">Mit freundlichen Grüßen</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============== DOCUMENT 2 ============== -->
+    <div id="doc2_page" class="a4-page d2-page hidden">
+      
+      <table class="doc2-table">
+        <colgroup>
+          <col class="col-amtliche">
+          <col class="col-plz">
+          <col class="col-hwnw">
+        </colgroup>
+        <tr>
+          <td colspan="2" class="cell-amtliche">
+            <b>Amtliche<br>Meldebestätigung</b><br>
+            Für die Anmeldung
+          </td>
+          <td class="cell-stempel">
+            Tagesstempel der Meldebehörde
+            <div class="stempel-date" id="r_stamp_date_top">18.01.2026</div>
+          </td>
+          <td>
+            <b>Ausfertigung für<br>Die meldepflichtige<br>Person</b>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <b>Angaben zur wohnung</b>
+          </td>
+          <td>
+            <span style="font-size:8pt;">PLZ. Gemeinde, ggf. Ortsteile<br>Straße, Hausnr., Adressierungszusätze</span>
+          </td>
+          <td class="cell-hwnw">
+            <div class="hwnw-header">HW=Alleinige order Hauptwohnung<br>NW=Nebenwohnung</div>
+            <table class="hwnw-inner-table">
+              <tr>
+                <td>HW</td>
+                <td>NW</td>
+              </tr>
+              <tr>
+                <td style="height: 15px;"></td>
+                <td class="cross">X</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <b>Neue<br>Wohnung</b>
+          </td>
+          <td>
+            <div style="font-weight:bold; font-size:8pt;">Einzug am<br>(Tag Monat Jahr)</div>
+            <div style="margin-top:3px;" id="r_einzug">06.12.2023</div>
+          </td>
+          <td>
+            <div id="r_address2">Ferdinandstraße 5,<br>30175 Hannover</div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="3" style="font-weight:bold; font-size:9pt;">
+            Die Anmeldung bezieht sich auf die folgenden Personen:
+          </td>
+        </tr>
+        <tr>
+          <td style="text-align:center;">Lfd. Nr.</td>
+          <td style="font-weight:bold; font-size:8.5pt;">(1) Familienname<br><span style="font-weight:normal; font-size:7.5pt;">(ggf. Doktorgrad)</span></td>
+          <td style="font-weight:bold; font-size:8.5pt;">(2) Vorname(n)</td>
+          <td style="font-weight:bold; font-size:8.5pt;">(4) Geburtsdatum</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;">1</td>
+          <td id="r_lastname2">Maisuradze</td>
+          <td id="r_firstname2">Khatia</td>
+          <td id="r_birth2">14.10.1987</td>
+        </tr>
+        <tr>
+          <td colspan="4">
+            <b>Die oben aufgeführte(n) hat/haben sich am <span id="r_anmeldung_date">18.01.2026</span> angemeldet.</b>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="4" class="sig-area">
+            
+            <div class="sig-text-left">
+              <b>Meldebehörde</b><br>
+              <span style="font-size:8pt;">(Ort, Datum, Stempel, Unterschrift)</span>
+              <div class="sig-date" id="r_sig_date">18.01.2026</div>
+            </div>
+            
+            <!-- The Exact Stamp -->
+            <div class="blue-stamp">
+              <div class="s-top">Landeshauptstadt</div>
+              <div class="s-mid">Bürgeramt</div>
+              <div class="s-dt" id="r_stamp_date_btm">18.01.2026</div>
+              <div class="s-boxes"><span>03</span><span>2</span><span>41</span><span>001</span></div>
+            </div>
+            
+            <!-- NARROWED & COMPRESSED SIGNATURE -->
+            <svg class="sig-svg" viewBox="0 0 240 100">
+              <path d="M 10 70 C 30 20, 60 50, 80 70 C 100 90, 120 30, 140 60 C 150 75, 160 50, 180 60 C 200 70, 210 50, 230 60" 
+                    stroke="#001f5c" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 40 60 C 50 10, 90 20, 110 50 C 120 70, 100 80, 80 60" 
+                    stroke="#001f5c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+              <path d="M 70 50 L 85 25 L 100 70 L 115 35 L 130 70" 
+                    stroke="#001f5c" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+              <path d="M 180 60 Q 210 80, 230 50" 
+                    stroke="#001f5c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+              <path d="M 5 80 Q 20 40, 40 70" 
+                    stroke="#001f5c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            </svg>
+
+          </td>
+        </tr>
+      </table>
+
+    </div>
+
+  </div>
+</div>
+
+<div class="mobile-bottom-bar">
+  <button class="btn btn-accent" onclick="loadDemo()">✨</button>
+  <button class="btn btn-primary" id="mob-dl-btn" onclick="downloadCurrentPDF()">⬇️ PDF-ის გადმოწერა</button>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let currentTab = 'doc1'; 
+  let mobileState = 'form'; 
+
+  function switchDesktopTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active');
+    
+    $('form-doc1').classList.toggle('hidden', tab !== 'doc1');
+    $('form-doc2').classList.toggle('hidden', tab !== 'doc2');
+    $('doc1_page').classList.toggle('hidden', tab !== 'doc1');
+    $('doc2_page').classList.toggle('hidden', tab !== 'doc2');
+    
+    if (mobileState === 'preview') adjustMobileScale();
+  }
+
+  function switchMobileTab(state) {
+    mobileState = state;
+    document.querySelectorAll('.mob-tab').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.mob-tab[onclick="switchMobileTab('${state}')"]`).classList.add('active');
+
+    if (state === 'form') {
+      $('sidebar').classList.add('active');
+      $('workspace').classList.remove('active');
+    } else {
+      $('sidebar').classList.remove('active');
+      $('workspace').classList.add('active');
+      $('doc1_page').classList.toggle('hidden', currentTab !== 'doc1');
+      $('doc2_page').classList.toggle('hidden', currentTab !== 'doc2');
+      adjustMobileScale();
+    }
+  }
+
+  function adjustMobileScale() {
+    if (window.innerWidth <= 900) {
+      const availableWidth = window.innerWidth - 30;
+      const scale = Math.min(availableWidth / 794, 1); 
+      document.documentElement.style.setProperty('--scale', scale);
+    } else {
+      document.documentElement.style.setProperty('--scale', 1);
+    }
+  }
+
+  window.addEventListener('resize', adjustMobileScale);
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    return `${day}.${month}.${d.getFullYear()}`;
+  }
+
+  function updateDocuments() {
+    // Doc 1
+    const idnr = $('inp_id').value;
+    const vorname = $('inp_vorname').value;
+    const nachname = $('inp_nachname').value;
+    const geschlecht = $('inp_geschlecht').value;
+    const land = $('inp_land').value;
+    const strasse = $('inp_strasse').value;
+    const plzort = $('inp_plzort').value;
+    const geb = formatDate($('inp_geb').value);
+    const date1 = formatDate($('inp_date1').value);
+
+    $('r_name').textContent = `${vorname} ${nachname}`;
+    $('r_strasse').textContent = strasse + ',';
+    $('r_plzort').textContent = plzort;
+    $('r_id_nr').textContent = idnr;
+    $('r_date').textContent = date1;
+    $('r_greeting').textContent = `${vorname} ${nachname}`;
+    $('r_id_body').textContent = idnr;
+    
+    $('r_t01').textContent = nachname;
+    $('r_t05').textContent = vorname;
+    $('r_t06').textContent = geschlecht;
+    $('r_t07').innerHTML = strasse + ',<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' + plzort;
+    $('r_t08').textContent = geb;
+    $('r_t09').textContent = land;
+  // Doc 2 - Everything is dynamically updated here from inputs
+    const vorname2 = $('inp_vorname2').value;
+    const nachname2 = $('inp_nachname2').value;
+    const strasse2 = $('inp_strasse2').value;
+    const plzort2 = $('inp_plzort2').value;
+    const geb2 = formatDate($('inp_geb2').value);
+    const einzug = formatDate($('inp_einzug').value);
+    const anmeldung = formatDate($('inp_anmeldung').value);
+
+    // Update all text and dates in Doc 2
+    $('r_stamp_date_top').textContent = anmeldung;
+    $('r_einzug').textContent = einzug;
+    $('r_address2').innerHTML = strasse2 + ',<br>' + plzort2;
+    $('r_lastname2').textContent = nachname2;
+    $('r_firstname2').textContent = vorname2;
+    $('r_birth2').textContent = geb2;
+    $('r_anmeldung_date').textContent = anmeldung;
+    $('r_sig_date').textContent = anmeldung;
+    $('r_stamp_date_btm').textContent = anmeldung;
+
+    drawBarcodes(idnr);
+  }
+
+  function drawBarcodes(idnr) {
+    try {
+      bwipjs.toCanvas('barcode_dm', { bcid: 'datamatrix', text: `BZST-${idnr.replace(/\s/g,'')}`, scale: 2, includetext: false, padding: 0 });
+      
+      bwipjs.toCanvas('barcode_1d', { 
+        bcid: 'code128', 
+        text: idnr.replace(/\s/g,''), 
+        scale: 2, 
+        height: 15, 
+        includetext: false, 
+        padding: 0
+      });
+    } catch (e) { console.log("Barcode error:", e); }
+  }
+
+  function downloadCurrentPDF() {
+    const isDoc1 = currentTab === 'doc1';
+    const element = isDoc1 ? $('doc1_page') : $('doc2_page');
+    const btn = $('mob-dl-btn');
+    const origHTML = btn ? btn.innerHTML : '';
+
+    if (btn) {
+      btn.innerHTML = '⏳ მუშავდება...';
+      btn.disabled = true;
+      btn.style.opacity = '0.7';
+    }
+
+    document.body.classList.add('capturing');
+    element.classList.remove('hidden');
+
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        html2pdf().set({
+          margin: 0,
+          filename: isDoc1 ? 'Identifikationsnummer.pdf' : 'Meldebestaetigung.pdf',
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, scrollY: 0, logging: false, windowWidth: 794 },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        }).from(element).save()
+          .then(() => {
+            document.body.classList.remove('capturing');
+            if (!isDoc1) element.classList.add('hidden');
+            if (btn) {
+              btn.innerHTML = origHTML;
+              btn.disabled = false;
+              btn.style.opacity = '1';
+            }
+          })
+          .catch(err => {
+            console.error('PDF error:', err);
+            document.body.classList.remove('capturing');
+            if (!isDoc1) element.classList.add('hidden');
+            if (btn) {
+              btn.innerHTML = origHTML;
+              btn.disabled = false;
+              btn.style.opacity = '1';
+            }
+            alert('შეცდომა PDF-ის გენერაციისას.');
+          });
+      }, 50);
+    });
+  }
+
+  function loadDemo() {
+    $('inp_id').value = '67 824 017 799';
+    $('inp_vorname').value = 'Khatia';
+    $('inp_nachname').value = 'Maisuradze';
+    $('inp_geschlecht').value = 'Männlich';
+    $('inp_land').value = 'Bulgaria';
+    $('inp_geb').value = '1987-10-14';
+    $('inp_strasse').value = 'Ferdinandstraße 5';
+    $('inp_plzort').value = '30175 Hannover';
+    $('inp_date1').value = '2025-05-27';
+    
+    $('inp_vorname2').value = 'Khatia';
+    $('inp_nachname2').value = 'Maisuradze';
+    $('inp_geb2').value = '1987-10-14';
+    $('inp_strasse2').value = 'Ferdinandstraße 5';
+    $('inp_plzort2').value = '30175 Hannover';
+    $('inp_einzug').value = '2023-12-06';
+    $('inp_anmeldung').value = '2026-01-18';
+    
+    updateDocuments();
+  }
+
+  document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', updateDocuments));
+
+  window.addEventListener('DOMContentLoaded', () => {
+    adjustMobileScale();
+    setTimeout(updateDocuments, 300);
+  });
+</script>
+</body>
+</html>
