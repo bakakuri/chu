@@ -6,6 +6,14 @@
 <title>PDF რედაქტორი</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF რედაქტორი</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root { --primary: #3b82f6; --bg: #f1f5f9; --text: #0f172a; --border: #e2e8f0; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
@@ -23,7 +31,7 @@
   .btn:hover { background: #2563eb; transform: translateY(-2px); }
   
   .workspace { flex: 1; padding: 40px; display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; }
-  .preview-box { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; color: #64748b; }
+  .preview-box { background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; color: #64748b; max-width: 500px; }
 </style>
 </head>
 <body>
@@ -45,7 +53,7 @@
 
   <div class="field">
     <label>სახელი და გვარი</label>
-    <input type="text" id="inpName" placeholder="მაგ: ლუკა მუსერიძე">
+    <input type="text" id="inpName" placeholder="მაგ: გიორგი ბაკაკური">
   </div>
   <div class="field">
     <label>დაბადების თარიღი</label>
@@ -100,10 +108,6 @@
       const pages = pdfDoc.getPages();
       const firstPage = pages[0];
 
-      // Fonts
-      const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
-      const fontRegular = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
-
       // Get Values
       const nameVal = document.getElementById('inpName').value || '.....';
       const dobVal = document.getElementById('inpDob').value || '.....';
@@ -112,43 +116,74 @@
       const moveInVal = document.getElementById('inpMoveIn').value || '.....';
       const issueDateVal = document.getElementById('inpIssueDate').value || '.....';
 
-      // Helper to draw white box and text
-      // PDF Coordinates: Origin (0,0) is bottom-left!
-      const drawField = (text, x, y, size, font, width, height) => {
-        // Draw white rectangle to hide old text
-        firstPage.drawRectangle({
-          x: x - 2,
-          y: y - 3,
-          width: width,
-          height: height,
-          color: PDFLib.rgb(1, 1, 1), // White
-        });
-        // Draw new text
-        firstPage.drawText(text, {
-          x: x,
-          y: y,
-          size: size,
-          font: font,
-          color: PDFLib.rgb(0, 0, 0),
+      // Helper to convert Data URL to ArrayBuffer
+      async function dataUrlToArrayBuffer(dataUrl) {
+        const base64 = dataUrl.split(',')[1];
+        const binary_string = window.atob(base64);
+        const len = binary_string.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binary_string.charCodeAt(i);
+        }
+        return bytes.buffer;
+      }
+
+      // Helper to draw text over a box using Canvas
+      const drawOverlay = async (text, x, y, width, height, fontSize, isBold) => {
+        const canvas = document.createElement('canvas');
+        const scale = 4; // High resolution
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+        
+        // White background to hide old text
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        
+        // Text Style
+        ctx.fillStyle = '#000000';
+        ctx.font = `${isBold ? 'bold' : 'normal'} ${fontSize}px "Inter", Arial, sans-serif`;
+        ctx.textBaseline = 'middle';
+        
+        // If it's the name field and contains a space, split into two lines
+        if (text.includes(' ') && height > 20) {
+            const parts = text.split(' ');
+            ctx.fillText(parts[0], 2, height / 2 - fontSize/2);
+            ctx.fillText(parts.slice(1).join(' '), 2, height / 2 + fontSize/2);
+        } else {
+            ctx.fillText(text, 2, height / 2);
+        }
+        
+        const dataUrl = canvas.toDataURL('image/png');
+        const imgBytes = await dataUrlToArrayBuffer(dataUrl);
+        const pdfImage = await pdfDoc.embedPng(imgBytes);
+        
+        firstPage.drawImage(pdfImage, {
+            x: x,
+            y: y,
+            width: width,
+            height: height,
         });
       };
 
-      // --- Coordinates (Estimated based on A4 size 595x842) ---
-      // Header Address
-      drawField(addrVal, 40, 565, 10, fontRegular, 200, 15);
-      drawField(cityVal, 40, 545, 10, fontRegular, 200, 15);
+      // --- Coordinates (A4 size 595x842, Origin is bottom-left) ---
 
-      // Table Name
-      drawField(nameVal, 40, 465, 10, fontBold, 150, 15);
+      // Address Block
+      await drawOverlay(addrVal, 40, 565, 200, 18, 11, false);
+      await drawOverlay(cityVal, 40, 545, 200, 18, 11, false);
 
-      // Table Date of Birth
-      drawField(dobVal, 220, 465, 10, fontRegular, 80, 15);
+      // Table Name (Height 25 to fit two lines if needed)
+      await drawOverlay(nameVal, 40, 455, 160, 25, 11, true);
+
+      // Table DOB
+      await drawOverlay(dobVal, 220, 465, 80, 18, 11, false);
 
       // Table Move-in Date
-      drawField(moveInVal, 410, 465, 10, fontRegular, 80, 15);
+      await drawOverlay(moveInVal, 410, 465, 80, 18, 11, false);
 
       // Footer Date
-      drawField(issueDateVal, 40, 270, 10, fontRegular, 150, 15);
+      await drawOverlay(issueDateVal, 40, 270, 150, 18, 11, false);
 
       // 2. Save and Download
       const pdfBytes = await pdfDoc.save();
@@ -157,7 +192,7 @@
       
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'Hamburg_Meldebestaetigung.pdf';
+      a.download = 'Hamburg_Meldebestaetigung_Edited.pdf';
       a.click();
       
       URL.revokeObjectURL(url);
