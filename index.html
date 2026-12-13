@@ -70,7 +70,7 @@
 
   /* ================= WORKSPACE (PREVIEW) ================= */
   .workspace { flex: 1; overflow-y: auto; padding: 40px; display: flex; justify-content: center; align-items: flex-start; }
-  .paper-wrapper { box-shadow: 0 20px 40px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.05); background: #fff; border-radius: 4px; overflow: hidden; width: 794px; height: 1123px; }
+  .paper-wrapper { box-shadow: 0 20px 40px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.05); background: #fff; border-radius: 4px; overflow: hidden; width: 794px; height: 1123px; position: relative; }
 
   /* ================= MOBILE NAV ================= */
   .mobile-nav, .mobile-bottom-bar { display: none; }
@@ -80,7 +80,7 @@
   /* ========================================= */
   .a4-page {
     width: 794px; height: 1123px; /* Fixed exact A4 height */
-    background: #fff; position: relative;
+    background: #fff; position: absolute; top: 0; left: 0;
     font-family: Arial, sans-serif; color: #000; overflow: hidden;
     box-sizing: border-box;
   }
@@ -157,9 +157,9 @@
   .b-footer { position: absolute; bottom: 40px; left: 60px; width: 674px; font-size: 8pt; line-height: 1.4; color: #333; text-align: justify; }
 
   /* ===== PDF FIX CLASS ===== */
-  body.capturing .workspace { display: flex !important; overflow: visible !important; height: auto !important; }
+  body.capturing .workspace { display: flex !important; overflow: visible !important; height: auto !important; padding: 0 !important; }
   body.capturing .sidebar { display: none !important; }
-  body.capturing .paper-wrapper { zoom: 1 !important; transform: none !important; box-shadow: none !important; border-radius: 0; width: 794px; height: 1123px; }
+  body.capturing .paper-wrapper { zoom: 1 !important; transform: none !important; box-shadow: none !important; border-radius: 0; margin: 0; width: 794px; height: 1123px; }
   body.capturing .mobile-nav, body.capturing .mobile-bottom-bar { display: none !important; }
 
   /* ========================================= */
@@ -249,25 +249,8 @@
     <div id="doc1_page" class="a4-page hamburg-page">
       
       <div class="h-logo-wrap">
-        <!-- 100% Reliable SVG Logo embedded directly -->
-        <svg class="h-logo-img" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-          <!-- Left tower -->
-          <rect x="25" y="40" width="15" height="50" fill="#c8102e"/>
-          <!-- Middle tower -->
-          <rect x="42" y="20" width="16" height="70" fill="#c8102e"/>
-          <!-- Right tower -->
-          <rect x="60" y="40" width="15" height="50" fill="#c8102e"/>
-          <!-- Cross -->
-          <rect x="47" y="5" width="6" height="15" fill="#c8102e"/>
-          <rect x="42" y="10" width="16" height="6" fill="#c8102e"/>
-          <!-- Stars -->
-          <polygon points="32.5,15 35,22 42,22 36,26 38,33 32.5,28 27,33 29,26 23,22 30,22" fill="#c8102e"/>
-          <polygon points="67.5,15 70,22 77,22 71,26 73,33 67.5,28 62,33 64,26 58,22 65,22" fill="#c8102e"/>
-          <!-- Blue wave -->
-          <path d="M 10 95 Q 30 85 50 95 T 90 95" fill="none" stroke="#004b8d" stroke-width="4"/>
-          <!-- Doors -->
-          <path d="M 40 90 L 40 60 A 10 10 0 0 1 60 60 L 60 90 Z" fill="#fff"/>
-        </svg>
+        <!-- Logo using exact URL-encoded SVG to prevent CORS issues -->
+        <img class="h-logo-img" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Crect x='25' y='40' width='15' height='50' fill='%23c8102e'/%3E%3Crect x='42' y='20' width='16' height='70' fill='%23c8102e'/%3E%3Crect x='60' y='40' width='15' height='50' fill='%23c8102e'/%3E%3Crect x='47' y='5' width='6' height='15' fill='%23c8102e'/%3E%3Crect x='42' y='10' width='16' height='6' fill='%23c8102e'/%3E%3Cpolygon points='32.5,15 35,22 42,22 36,26 38,33 32.5,28 27,33 29,26 23,22 30,22' fill='%23c8102e'/%3E%3Cpolygon points='67.5,15 70,22 77,22 71,26 73,33 67.5,28 62,33 64,26 58,22 65,22' fill='%23c8102e'/%3E%3Cpath d='M 10 95 Q 30 85 50 95 T 90 95' fill='none' stroke='%23004b8d' stroke-width='4'/%3E%3Cpath d='M 40 90 L 40 60 A 10 10 0 0 1 60 60 L 60 90 Z' fill='%23fff'/%3E%3C/svg%3E" alt="Logo" />
       </div>
       
       <div class="h-title">Freie und Hansestadt Hamburg</div>
@@ -310,40 +293,11 @@
       </table>
 
       <div class="h-sig-area">
-        <!-- Stamp SVG with exact dimensions -->
-        <svg class="h-stamp-img" width="130" height="130" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="100" cy="100" r="95" stroke="#88a9c3" stroke-width="2" fill="none"/>
-          <circle cx="100" cy="100" r="88" stroke="#88a9c3" stroke-width="1" fill="none"/>
-          <path id="curve-top" d="M 20,100 A 80,80 0 0,1 180,100" fill="none"/>
-          <text fill="#88a9c3" font-size="13" font-family="Arial" font-weight="bold" letter-spacing="1.5">
-             <textPath href="#curve-top" startOffset="50%" text-anchor="middle">FREIE UND HANSESTADT HAMBURG</textPath>
-          </text>
-          <path d="M 60 85 L 60 140 L 100 160 L 140 140 L 140 85 Z" fill="none" stroke="#88a9c3" stroke-width="2"/>
-          <rect x="70" y="90" width="15" height="30" fill="none" stroke="#88a9c3" stroke-width="1.5"/>
-          <rect x="115" y="90" width="15" height="30" fill="none" stroke="#88a9c3" stroke-width="1.5"/>
-          <path d="M 85 90 L 85 120 L 115 120 L 115 90 Z" fill="none" stroke="#88a9c3" stroke-width="1.5"/>
-          <path d="M 85 90 Q 100 75 115 90 Z" fill="none" stroke="#88a9c3" stroke-width="1.5"/>
-          <path d="M 75 140 Q 100 120 125 140 Z" fill="none" stroke="#88a9c3" stroke-width="1.5"/>
-          <path id="curve-bottom" d="M 25,100 A 75,75 0 0,0 175,100" fill="none"/>
-          <text fill="#88a9c3" font-size="11" font-family="Arial" font-weight="bold" letter-spacing="1">
-             <textPath href="#curve-bottom" startOffset="50%" text-anchor="middle">BEZIRKSAMT HAMBURG-MITTE</textPath>
-          </text>
-        </svg>
+        <!-- Stamp as exact URL-encoded SVG -->
+        <img class="h-stamp-img" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='95' stroke='%2388a9c3' stroke-width='2' fill='none'/%3E%3Ccircle cx='100' cy='100' r='88' stroke='%2388a9c3' stroke-width='1' fill='none'/%3E%3Cpath id='curve-top' d='M 20,100 A 80,80 0 0,1 180,100' fill='none'/%3E%3Ctext fill='%2388a9c3' font-size='13' font-family='Arial' font-weight='bold' letter-spacing='1.5'%3E%3CtextPath href='%23curve-top' startOffset='50%25' text-anchor='middle'%3EFREIE UND HANSESTADT HAMBURG%3C/textPath%3E%3C/text%3E%3Cpath d='M 60 85 L 60 140 L 100 160 L 140 140 L 140 85 Z' fill='none' stroke='%2388a9c3' stroke-width='2'/%3E%3Crect x='70' y='90' width='15' height='30' fill='none' stroke='%2388a9c3' stroke-width='1.5'/%3E%3Crect x='115' y='90' width='15' height='30' fill='none' stroke='%2388a9c3' stroke-width='1.5'/%3E%3Cpath d='M 85 90 L 85 120 L 115 120 L 115 90 Z' fill='none' stroke='%2388a9c3' stroke-width='1.5'/%3E%3Cpath d='M 85 90 Q 100 75 115 90 Z' fill='none' stroke='%2388a9c3' stroke-width='1.5'/%3E%3Cpath d='M 75 140 Q 100 120 125 140 Z' fill='none' stroke='%2388a9c3' stroke-width='1.5'/%3E%3Cpath id='curve-bottom' d='M 25,100 A 75,75 0 0,0 175,100' fill='none'/%3E%3Ctext fill='%2388a9c3' font-size='11' font-family='Arial' font-weight='bold' letter-spacing='1'%3E%3CtextPath href='%23curve-bottom' startOffset='50%25' text-anchor='middle'%3EBEZIRKSAMT HAMBURG-MITTE%3C/textPath%3E%3C/text%3E%3C/svg%3E" alt="Stamp" />
         
-        <!-- Signature SVG with exact dimensions -->
-        <svg class="h-sig-img" width="250" height="100" viewBox="0 0 400 120" xmlns="http://www.w3.org/2000/svg">
-          <path d="M 20 100 C 50 30, 80 10, 90 20 C 100 30, 70 90, 50 110" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 30 80 Q 60 75, 80 65" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <circle cx="100" cy="85" r="2.5" fill="#1a3d7c"/>
-          <path d="M 120 80 C 140 40, 160 40, 150 70 C 140 90, 180 80, 190 60" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 200 80 C 210 50, 220 50, 210 80" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 230 80 C 240 60, 250 70, 240 80" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 260 80 C 270 60, 280 70, 270 80" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 290 100 C 280 40, 300 20, 320 60 C 330 90, 310 80, 300 80" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 340 50 L 360 80" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 330 65 L 370 55" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 350 80 Q 380 80, 400 60" stroke="#1a3d7c" stroke-width="2" fill="none" stroke-linecap="round"/>
-        </svg>
+        <!-- Signature as exact URL-encoded SVG -->
+        <img class="h-sig-img" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120'%3E%3Cpath d='M 20 100 C 50 30, 80 10, 90 20 C 100 30, 70 90, 50 110' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M 30 80 Q 60 75, 80 65' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='100' cy='85' r='2.5' fill='%231a3d7c'/%3E%3Cpath d='M 120 80 C 140 40, 160 40, 150 70 C 140 90, 180 80, 190 60' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M 200 80 C 210 50, 220 50, 210 80' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M 230 80 C 240 60, 250 70, 240 80' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M 260 80 C 270 60, 280 70, 270 80' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M 290 100 C 280 40, 300 20, 320 60 C 330 90, 310 80, 300 80' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M 340 50 L 360 80' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M 330 65 L 370 55' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M 350 80 Q 380 80, 400 60' stroke='%231a3d7c' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" alt="Signature" />
       </div>
 
       <div class="h-footer">
@@ -583,20 +537,24 @@
 
     requestAnimationFrame(() => {
       setTimeout(() => {
-        html2pdf().set({
+        // Changed to exact pixel dimensions to prevent blank pages and cutting
+        const opt = {
           margin: 0,
           filename: isDoc1 ? 'Meldebestaetigung.pdf' : 'Identifikationsnummer.pdf',
-          image: { type: 'jpeg', quality: 0.98 },
+          image: { type: 'jpeg', quality: 1 },
           html2canvas: { 
-            scale: 2, 
+            scale: 3, 
             useCORS: true, 
             scrollY: 0, 
             logging: false, 
             windowWidth: 794, 
-            height: 1123 
+            windowHeight: 1123 
           },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        }).from(element).save()
+          jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] },
+          pagebreak: { mode: 'avoid-all' }
+        };
+
+        html2pdf().set(opt).from(element).save()
           .then(() => {
             document.body.classList.remove('capturing');
             if (!isDoc1) element.classList.add('hidden');
@@ -613,7 +571,7 @@
             btn.style.opacity = '1';
             alert('შეცდომა PDF-ის გენერაციისას.');
           });
-      }, 50);
+      }, 100); // slight delay to ensure everything renders before capture
     });
   }
 
