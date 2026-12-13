@@ -92,7 +92,7 @@
   .hamburg-page { font-family: 'Times New Roman', Times, serif; }
   
   .h-logo-wrap { position: absolute; top: 30px; left: 0; width: 100%; display: flex; justify-content: center; }
-  .h-logo { width: 100px; height: auto; }
+  .h-logo-img { width: 100px; height: auto; }
   
   .h-title { position: absolute; top: 150px; left: 0; width: 100%; text-align: center; font-size: 22pt; font-weight: normal; }
   .h-subtitle { position: absolute; top: 180px; left: 0; width: 100%; text-align: center; font-size: 11pt; }
@@ -113,8 +113,9 @@
 
   .h-sig-area { position: absolute; top: 630px; left: 60px; width: 674px; height: 150px; }
   
-  .h-stamp-svg { position: absolute; left: 220px; top: -10px; width: 130px; height: 130px; z-index: 1; opacity: 0.7; }
-  .h-sig-svg { position: absolute; left: 80px; top: 15px; width: 250px; height: 100px; z-index: 2; }
+  /* Data URI Images for perfect PDF rendering */
+  .h-stamp-img { position: absolute; left: 220px; top: -10px; width: 130px; height: 130px; z-index: 1; }
+  .h-sig-img { position: absolute; left: 80px; top: 15px; width: 250px; height: 100px; z-index: 2; }
 
   .h-footer { position: absolute; top: 790px; left: 60px; font-size: 11pt; line-height: 1.4; }
 
@@ -133,17 +134,9 @@
   .b-dp-row { position: absolute; top: 125px; left: 60px; display: flex; align-items: flex-start; gap: 10px; }
   .b-dp-text { font-family: 'Courier New', monospace; font-size: 8pt; line-height: 1.2; font-weight: bold; }
   
-  /* Real Canvas Barcodes */
   .real-dm { width: 50px; height: 50px; display: block; }
   .real-qr { width: 75px; height: 75px; display: block; margin-left: auto; margin-bottom: 15px; }
-  .real-1d { 
-    width: 400px; height: 40px; 
-    transform: rotate(-90deg); 
-    transform-origin: center center; 
-    position: absolute; 
-    top: 175px; 
-    left: -175px; 
-  }
+  .real-1d { width: 400px; height: 40px; transform: rotate(-90deg); transform-origin: center center; position: absolute; top: 175px; left: -175px; }
   
   .b-recipient { position: absolute; top: 310px; left: 60px; font-size: 11pt; line-height: 1.3; }
   
@@ -248,6 +241,7 @@
     </div>
   </div>
 </div>
+
 <div class="workspace" id="workspace">
   <div class="paper-wrapper">
     
@@ -255,25 +249,8 @@
     <div id="doc1_page" class="a4-page hamburg-page">
       
       <div class="h-logo-wrap">
-        <svg class="h-logo" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
-          <path d="M 25 60 L 25 100 L 45 100 L 45 60 Z" fill="#c8102e"/>
-          <path d="M 30 50 L 35 40 L 40 50 Z" fill="#c8102e"/>
-          <circle cx="35" cy="55" r="5" fill="#c8102e"/>
-          <path d="M 33 40 L 37 40 L 37 35 L 33 35 Z" fill="#c8102e"/>
-          <path d="M 50 40 L 50 100 L 70 100 L 70 40 Z" fill="#c8102e"/>
-          <path d="M 50 40 Q 60 20 70 40 Z" fill="#c8102e"/>
-          <path d="M 55 25 L 60 15 L 65 25 Z" fill="#c8102e"/>
-          <rect x="58" y="10" width="4" height="10" fill="#c8102e"/>
-          <rect x="54" y="13" width="12" height="4" fill="#c8102e"/>
-          <path d="M 75 60 L 75 100 L 95 100 L 95 60 Z" fill="#c8102e"/>
-          <path d="M 80 50 L 85 40 L 90 50 Z" fill="#c8102e"/>
-          <circle cx="85" cy="55" r="5" fill="#c8102e"/>
-          <path d="M 83 40 L 87 40 L 87 35 L 83 35 Z" fill="#c8102e"/>
-          <path d="M 30 100 L 30 110 L 90 110 L 90 100 Z" fill="#c8102e"/>
-          <path d="M 45 110 L 45 85 Q 60 75 75 85 L 75 110 Z" fill="white"/>
-          <path d="M 45 110 L 45 85 Q 60 75 75 85 L 75 110" stroke="#c8102e" stroke-width="2" fill="none"/>
-          <path d="M 10 120 Q 30 110 60 120 T 110 120" stroke="#004b8d" stroke-width="4" fill="none" stroke-linecap="round"/>
-        </svg>
+        <!-- Data URI for Logo to ensure perfect rendering in PDF -->
+        <img class="h-logo-img" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><path d='M 25 60 L 25 100 L 45 100 L 45 60 Z' fill='%23c8102e'/><path d='M 30 50 L 35 40 L 40 50 Z' fill='%23c8102e'/><circle cx='35' cy='55' r='5' fill='%23c8102e'/><path d='M 33 40 L 37 40 L 37 35 L 33 35 Z' fill='%23c8102e'/><path d='M 50 40 L 50 100 L 70 100 L 70 40 Z' fill='%23c8102e'/><path d='M 50 40 Q 60 20 70 40 Z' fill='%23c8102e'/><path d='M 55 25 L 60 15 L 65 25 Z' fill='%23c8102e'/><rect x='58' y='10' width='4' height='10' fill='%23c8102e'/><rect x='54' y='13' width='12' height='4' fill='%23c8102e'/><path d='M 75 60 L 75 100 L 95 100 L 95 60 Z' fill='%23c8102e'/><path d='M 80 50 L 85 40 L 90 50 Z' fill='%23c8102e'/><circle cx='85' cy='55' r='5' fill='%23c8102e'/><path d='M 83 40 L 87 40 L 87 35 L 83 35 Z' fill='%23c8102e'/><path d='M 30 100 L 30 110 L 90 110 L 90 100 Z' fill='%23c8102e'/><path d='M 45 110 L 45 85 Q 60 75 75 85 L 75 110 Z' fill='white'/><path d='M 45 110 L 45 85 Q 60 75 75 85 L 75 110' stroke='%23c8102e' stroke-width='2' fill='none'/><path d='M 10 120 Q 30 110 60 120 T 110 120' stroke='%23004b8d' stroke-width='4' fill='none' stroke-linecap='round'/></svg>" />
       </div>
       
       <div class="h-title">Freie und Hansestadt Hamburg</div>
@@ -316,38 +293,11 @@
       </table>
 
       <div class="h-sig-area">
-        <svg class="h-stamp-svg" viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="95" stroke="#88a9c3" stroke-width="2" fill="none"/>
-          <circle cx="100" cy="100" r="88" stroke="#88a9c3" stroke-width="1" fill="none"/>
-          <path id="curve-top" d="M 20,100 A 80,80 0 0,1 180,100" fill="none"/>
-          <text fill="#88a9c3" font-size="13" font-family="Arial" font-weight="bold" letter-spacing="1.5">
-             <textPath href="#curve-top" startOffset="50%" text-anchor="middle">FREIE UND HANSESTADT HAMBURG</textPath>
-          </text>
-          <path d="M 60 85 L 60 140 L 100 160 L 140 140 L 140 85 Z" fill="none" stroke="#88a9c3" stroke-width="2"/>
-          <rect x="70" y="90" width="15" height="30" fill="none" stroke="#88a9c3" stroke-width="1.5"/>
-          <rect x="115" y="90" width="15" height="30" fill="none" stroke="#88a9c3" stroke-width="1.5"/>
-          <path d="M 85 90 L 85 120 L 115 120 L 115 90 Z" fill="none" stroke="#88a9c3" stroke-width="1.5"/>
-          <path d="M 85 90 Q 100 75 115 90 Z" fill="none" stroke="#88a9c3" stroke-width="1.5"/>
-          <path d="M 75 140 Q 100 120 125 140 Z" fill="none" stroke="#88a9c3" stroke-width="1.5"/>
-          <path id="curve-bottom" d="M 25,100 A 75,75 0 0,0 175,100" fill="none"/>
-          <text fill="#88a9c3" font-size="11" font-family="Arial" font-weight="bold" letter-spacing="1">
-             <textPath href="#curve-bottom" startOffset="50%" text-anchor="middle">BEZIRKSAMT HAMBURG-MITTE</textPath>
-          </text>
-        </svg>
+        <!-- Data URI for Stamp -->
+        <img class="h-stamp-img" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><circle cx='100' cy='100' r='95' stroke='%2388a9c3' stroke-width='2' fill='none'/><circle cx='100' cy='100' r='88' stroke='%2388a9c3' stroke-width='1' fill='none'/><path id='curve-top' d='M 20,100 A 80,80 0 0,1 180,100' fill='none'/><text fill='%2388a9c3' font-size='13' font-family='Arial' font-weight='bold' letter-spacing='1.5'><textPath href='%23curve-top' startOffset='50%25' text-anchor='middle'>FREIE UND HANSESTADT HAMBURG</textPath></text><path d='M 60 85 L 60 140 L 100 160 L 140 140 L 140 85 Z' fill='none' stroke='%2388a9c3' stroke-width='2'/><rect x='70' y='90' width='15' height='30' fill='none' stroke='%2388a9c3' stroke-width='1.5'/><rect x='115' y='90' width='15' height='30' fill='none' stroke='%2388a9c3' stroke-width='1.5'/><path d='M 85 90 L 85 120 L 115 120 L 115 90 Z' fill='none' stroke='%2388a9c3' stroke-width='1.5'/><path d='M 85 90 Q 100 75 115 90 Z' fill='none' stroke='%2388a9c3' stroke-width='1.5'/><path d='M 75 140 Q 100 120 125 140 Z' fill='none' stroke='%2388a9c3' stroke-width='1.5'/><path id='curve-bottom' d='M 25,100 A 75,75 0 0,0 175,100' fill='none'/><text fill='%2388a9c3' font-size='11' font-family='Arial' font-weight='bold' letter-spacing='1'><textPath href='%23curve-bottom' startOffset='50%25' text-anchor='middle'>BEZIRKSAMT HAMBURG-MITTE</textPath></text></svg>" />
         
-        <svg class="h-sig-svg" viewBox="0 0 400 120">
-          <path d="M 20 100 C 50 30, 80 10, 90 20 C 100 30, 70 90, 50 110" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 30 80 Q 60 75, 80 65" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <circle cx="100" cy="85" r="2.5" fill="#1a3d7c"/>
-          <path d="M 120 80 C 140 40, 160 40, 150 70 C 140 90, 180 80, 190 60" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 200 80 C 210 50, 220 50, 210 80" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 230 80 C 240 60, 250 70, 240 80" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 260 80 C 270 60, 280 70, 270 80" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 290 100 C 280 40, 300 20, 320 60 C 330 90, 310 80, 300 80" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 340 50 L 360 80" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 330 65 L 370 55" stroke="#1a3d7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M 350 80 Q 380 80, 400 60" stroke="#1a3d7c" stroke-width="2" fill="none" stroke-linecap="round"/>
-        </svg>
+        <!-- Data URI for Signature -->
+        <img class="h-sig-img" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120'><path d='M 20 100 C 50 30, 80 10, 90 20 C 100 30, 70 90, 50 110' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/><path d='M 30 80 Q 60 75, 80 65' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/><circle cx='100' cy='85' r='2.5' fill='%231a3d7c'/><path d='M 120 80 C 140 40, 160 40, 150 70 C 140 90, 180 80, 190 60' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/><path d='M 200 80 C 210 50, 220 50, 210 80' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/><path d='M 230 80 C 240 60, 250 70, 240 80' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/><path d='M 260 80 C 270 60, 280 70, 270 80' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/><path d='M 290 100 C 280 40, 300 20, 320 60 C 330 90, 310 80, 300 80' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/><path d='M 340 50 L 360 80' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/><path d='M 330 65 L 370 55' stroke='%231a3d7c' stroke-width='2.5' fill='none' stroke-linecap='round'/><path d='M 350 80 Q 380 80, 400 60' stroke='%231a3d7c' stroke-width='2' fill='none' stroke-linecap='round'/></svg>" />
       </div>
 
       <div class="h-footer">
@@ -377,8 +327,6 @@
       
       <div class="b-dp-row">
         <div class="b-dp-text">04 42C1 DECO 25 3000 3F6F<br>DV 03.24 &nbsp;&nbsp; 0,85 Deutsche Post<br><span id="b_dp_barcode_text">*00000000*000000*</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*K4000*</div>
-        
-        <!-- Real DataMatrix generated with random data -->
         <canvas id="barcode_dm" class="real-dm"></canvas>
       </div>
       
@@ -391,10 +339,7 @@
 
       <div class="b-right-col">
         <div class="b-right-url-text">Allgemeine Informationen zur<br><b>Identifikationsnummer</b><br><span style="text-decoration:underline;">www.identifikationsmerkmal.de</span><br>oder direkt über den QR-Code</div>
-        
-        <!-- Real DataMatrix/QR generated with random data -->
         <canvas id="barcode_qr" class="real-qr"></canvas>
-        
         <div class="b-date" id="b_date">.....</div>
       </div>
 
@@ -402,7 +347,6 @@
       <div class="b-greeting">Guten Tag, <span id="b_greeting">.....</span></div>
 
       <div class="b-barcode-col">
-        <!-- Real 1D Barcode generated with random data -->
         <canvas id="barcode_1d" class="real-1d"></canvas>
       </div>
 
@@ -440,7 +384,6 @@
   let autoId = ''; 
   let autoBarcodeText = '';
 
-  // Generate 11-digit ID formatted as XX XXX XXX XXX
   function generateRandomId() {
     let num = '';
     for (let i = 0; i < 11; i++) {
@@ -449,14 +392,12 @@
     return num.replace(/(\d{2})(\d{3})(\d{3})(\d{3})/, '$1 $2 $3 $4');
   }
 
-  // Generate random barcode text like *12345678*901234*
   function generateRandomBarcodeText() {
     const p1 = Math.floor(10000000 + Math.random() * 90000000);
     const p2 = Math.floor(100000 + Math.random() * 900000);
     return `*${p1}*${p2}*`;
   }
 
-  // Generate random string for the fake barcodes to encode
   function getRandomString(length) {
     let result = '';
     const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -495,7 +436,8 @@
       adjustMobileScale();
     }
   }
-function adjustMobileScale() {
+
+  function adjustMobileScale() {
     if (window.innerWidth <= 900) {
       const availableWidth = window.innerWidth - 30;
       const scale = Math.min(availableWidth / 794, 1); 
@@ -513,7 +455,6 @@ function adjustMobileScale() {
   }
 
   function syncData() {
-    // Sync from doc 1 to doc 2
     $('inp_b_vname').value = $('inp_vname').value;
     $('inp_b_nname').value = $('inp_nname').value;
     $('inp_b_street').value = $('inp_street').value;
@@ -559,34 +500,24 @@ function adjustMobileScale() {
     const greet_name = (b_vname === "....." && b_nname === ".....") ? "....." : `${b_vname} ${b_nname}`;
     $('b_greeting').textContent = greet_name;
     
-    // ID Number Logic
     const inputId = $('inp_b_id').value.trim();
     const finalId = inputId ? inputId : autoId;
     $('b_id_nr').textContent = finalId;
     
-    // Date
     $('b_date').textContent = getVal('inp_b_date');
-
-    // Barcode Text Logic
     $('b_dp_barcode_text').textContent = autoBarcodeText;
 
     drawBarcodes();
   }
 
   function drawBarcodes() {
-    // We use completely random data for the barcodes so they look real but do not contain actual document info
     const fakeData1 = getRandomString(12);
     const fakeData2 = getRandomString(15);
     const fakeData3 = getRandomString(10);
     
     try {
-      // Top Left DataMatrix
       bwipjs.toCanvas('barcode_dm', { bcid: 'datamatrix', text: fakeData1, scale: 2, includetext: false, padding: 0 });
-      
-      // Right QR Code
       bwipjs.toCanvas('barcode_qr', { bcid: 'datamatrix', text: fakeData2, scale: 2, includetext: false, padding: 0 });
-      
-      // Left Vertical 1D Barcode
       bwipjs.toCanvas('barcode_1d', { bcid: 'code128', text: fakeData3, scale: 2, height: 20, includetext: false, padding: 0 });
     } catch (e) { console.log("Barcode error:", e); }
   }
@@ -636,10 +567,8 @@ function adjustMobileScale() {
   document.querySelectorAll('input').forEach(el => el.addEventListener('input', updateDocuments));
 
   window.addEventListener('DOMContentLoaded', () => {
-    // Generate automatic data on load
     autoId = generateRandomId();
     autoBarcodeText = generateRandomBarcodeText();
-    
     adjustMobileScale();
     setTimeout(updateDocuments, 300);
   });
