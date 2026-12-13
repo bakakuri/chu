@@ -495,3 +495,154 @@
       adjustMobileScale();
     }
   }
+function adjustMobileScale() {
+    if (window.innerWidth <= 900) {
+      const availableWidth = window.innerWidth - 30;
+      const scale = Math.min(availableWidth / 794, 1); 
+      document.documentElement.style.setProperty('--scale', scale);
+    } else {
+      document.documentElement.style.setProperty('--scale', 1);
+    }
+  }
+
+  window.addEventListener('resize', adjustMobileScale);
+
+  function getVal(id) {
+    const val = $(id).value.trim();
+    return val ? val : ".....";
+  }
+
+  function syncData() {
+    // Sync from doc 1 to doc 2
+    $('inp_b_vname').value = $('inp_vname').value;
+    $('inp_b_nname').value = $('inp_nname').value;
+    $('inp_b_street').value = $('inp_street').value;
+    $('inp_b_zipcity').value = $('inp_zipcity').value;
+    $('inp_b_date').value = $('inp_docdate').value;
+    
+    updateDocuments();
+    
+    const btn = document.querySelector('.btn-accent');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '✅ დასინქრონდა!';
+    btn.style.background = '#dcfce7';
+    btn.style.color = '#166534';
+    btn.style.borderColor = '#bbf7d0';
+    setTimeout(() => {
+      btn.innerHTML = originalText;
+      btn.style.background = '';
+      btn.style.color = '';
+      btn.style.borderColor = '';
+    }, 2000);
+  }
+
+  function updateDocuments() {
+    // ===== DOC 1: HAMBURG =====
+    $('h_vname').textContent = getVal('inp_vname');
+    $('h_nname').textContent = getVal('inp_nname');
+    $('h_street').textContent = getVal('inp_street');
+    $('h_zipcity').textContent = getVal('inp_zipcity');
+    $('h_dob').textContent = getVal('inp_dob');
+    $('h_movein').textContent = getVal('inp_movein');
+    $('h_date').textContent = getVal('inp_docdate');
+
+    // ===== DOC 2: BZSt =====
+    const b_vname = getVal('inp_b_vname');
+    const b_nname = getVal('inp_b_nname');
+    
+    $('b_nname').textContent = b_nname; 
+    $('b_vname').textContent = b_vname;
+    
+    $('b_street').textContent = getVal('inp_b_street');
+    $('b_zipcity').textContent = getVal('inp_b_zipcity');
+    
+    const greet_name = (b_vname === "....." && b_nname === ".....") ? "....." : `${b_vname} ${b_nname}`;
+    $('b_greeting').textContent = greet_name;
+    
+    // ID Number Logic
+    const inputId = $('inp_b_id').value.trim();
+    const finalId = inputId ? inputId : autoId;
+    $('b_id_nr').textContent = finalId;
+    
+    // Date
+    $('b_date').textContent = getVal('inp_b_date');
+
+    // Barcode Text Logic
+    $('b_dp_barcode_text').textContent = autoBarcodeText;
+
+    drawBarcodes();
+  }
+
+  function drawBarcodes() {
+    // We use completely random data for the barcodes so they look real but do not contain actual document info
+    const fakeData1 = getRandomString(12);
+    const fakeData2 = getRandomString(15);
+    const fakeData3 = getRandomString(10);
+    
+    try {
+      // Top Left DataMatrix
+      bwipjs.toCanvas('barcode_dm', { bcid: 'datamatrix', text: fakeData1, scale: 2, includetext: false, padding: 0 });
+      
+      // Right QR Code
+      bwipjs.toCanvas('barcode_qr', { bcid: 'datamatrix', text: fakeData2, scale: 2, includetext: false, padding: 0 });
+      
+      // Left Vertical 1D Barcode
+      bwipjs.toCanvas('barcode_1d', { bcid: 'code128', text: fakeData3, scale: 2, height: 20, includetext: false, padding: 0 });
+    } catch (e) { console.log("Barcode error:", e); }
+  }
+
+  function downloadCurrentPDF() {
+    const isDoc1 = currentTab === 'doc1';
+    const element = isDoc1 ? $('doc1_page') : $('doc2_page');
+    const btn = $('mob-dl-btn') || document.querySelector('.btn-primary');
+    const origHTML = btn.innerHTML;
+
+    btn.innerHTML = '⏳ მუშავდება...';
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+
+    document.body.classList.add('capturing');
+    element.classList.remove('hidden');
+
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        html2pdf().set({
+          margin: 0,
+          filename: isDoc1 ? 'Meldebestaetigung.pdf' : 'Identifikationsnummer.pdf',
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, scrollY: 0, logging: false, windowWidth: 794, height: 1123 },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        }).from(element).save()
+          .then(() => {
+            document.body.classList.remove('capturing');
+            if (!isDoc1) element.classList.add('hidden');
+            btn.innerHTML = origHTML;
+            btn.disabled = false;
+            btn.style.opacity = '1';
+          })
+          .catch(err => {
+            console.error('PDF error:', err);
+            document.body.classList.remove('capturing');
+            if (!isDoc1) element.classList.add('hidden');
+            btn.innerHTML = origHTML;
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            alert('შეცდომა PDF-ის გენერაციისას.');
+          });
+      }, 50);
+    });
+  }
+
+  document.querySelectorAll('input').forEach(el => el.addEventListener('input', updateDocuments));
+
+  window.addEventListener('DOMContentLoaded', () => {
+    // Generate automatic data on load
+    autoId = generateRandomId();
+    autoBarcodeText = generateRandomBarcodeText();
+    
+    adjustMobileScale();
+    setTimeout(updateDocuments, 300);
+  });
+</script>
+</body>
+</html>
